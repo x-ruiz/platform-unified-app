@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "infra/**"
+      - "apps/**"
 
 permissions:
   contents: read
@@ -56,4 +57,7 @@ jobs:
           chmod +x terragrunt && sudo mv terragrunt /usr/local/bin/
       - name: Apply
         working-directory: infra/envs/dev/platform
+        run: terragrunt apply -auto-approve -no-color -input=false
+      - name: Apply apps
+        working-directory: infra/envs/dev/apps
         run: terragrunt apply -auto-approve -no-color -input=false

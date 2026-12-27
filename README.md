@@ -26,3 +26,4 @@ for s in platform apps; do (cd infra/stacks/$s && tofu init -backend=false && to
 - Spec 01: Cloud Run hosting stack (`dev`).
 - Spec 02: GitHub Actions PR checks, read-only plan, apply on merge.
 - Spec 03: app onboarding manifest and per-app identities.
+- Spec 04: CI plans and applies the apps unit after the platform unit.
