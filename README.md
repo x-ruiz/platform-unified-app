@@ -22,3 +22,4 @@ brew install opentofu terragrunt
 ## Changelog
 
 - Spec 01: Cloud Run hosting stack (`dev`).
+- Spec 02: GitHub Actions PR checks, read-only plan, apply on merge.
