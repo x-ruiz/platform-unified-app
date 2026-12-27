@@ -80,9 +80,11 @@ jobs:
           chmod +x terragrunt && sudo mv terragrunt /usr/local/bin/
       - name: Plan
         working-directory: infra/envs/dev/platform
+        shell: bash
         run: terragrunt plan -lock=false -no-color -input=false 2>&1 | tee "$RUNNER_TEMP/plan.txt"
       - name: Plan apps
         working-directory: infra/envs/dev/apps
+        shell: bash
         run: terragrunt plan -lock=false -no-color -input=false 2>&1 | tee -a "$RUNNER_TEMP/plan.txt"
       - name: Post plan to the PR
         uses: actions/github-script@v7

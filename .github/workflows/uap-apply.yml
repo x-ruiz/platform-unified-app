@@ -57,7 +57,9 @@ jobs:
           chmod +x terragrunt && sudo mv terragrunt /usr/local/bin/
       - name: Apply
         working-directory: infra/envs/dev/platform
+        shell: bash
         run: terragrunt apply -auto-approve -no-color -input=false
       - name: Apply apps
         working-directory: infra/envs/dev/apps
+        shell: bash
         run: terragrunt apply -auto-approve -no-color -input=false

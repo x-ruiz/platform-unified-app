@@ -1,6 +1,7 @@
 # Shared Terragrunt root for platform-unified-app environments (dev now; uat/prod later).
 # Generates backend.tf, encryption.tf and provider.tf; no .tf files live under infra/envs.
-# State: <env>/platform -> envs/<env>, <env>/<unit> -> envs/<env>/<unit>
+# State: <env>/<unit> -> uap/<env>/<unit>. The uap/ prefix keeps this platform out of the paths used by
+# other platforms in the shared state bucket (e.g. envs/dev belongs to platform-unified-data).
 
 terraform_binary = "tofu"
 
@@ -8,7 +9,7 @@ locals {
   env_parts  = split("/", path_relative_to_include())
   env_name   = local.env_parts[0]
   unit_name  = local.env_parts[1]
-  state_path = local.unit_name == "platform" ? "envs/${local.env_name}" : "envs/${local.env_name}/${local.unit_name}"
+  state_path = "uap/${local.env_name}/${local.unit_name}"
 
   offline_test     = get_env("UAP_GCP_OFFLINE_TEST", "false") == "true"
   region           = get_env("UAP_GCP_REGION", "us-central1")
