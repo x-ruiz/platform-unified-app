@@ -1,11 +1,14 @@
 # Shared Terragrunt root for platform-unified-app environments (dev now; uat/prod later).
 # Generates backend.tf, encryption.tf and provider.tf; no .tf files live under infra/envs.
-# State: <env>/platform -> envs/<env>
+# State: <env>/platform -> envs/<env>, <env>/<unit> -> envs/<env>/<unit>
 
 terraform_binary = "tofu"
 
 locals {
-  env_name = split("/", path_relative_to_include())[0]
+  env_parts  = split("/", path_relative_to_include())
+  env_name   = local.env_parts[0]
+  unit_name  = local.env_parts[1]
+  state_path = local.unit_name == "platform" ? "envs/${local.env_name}" : "envs/${local.env_name}/${local.unit_name}"
 
   offline_test     = get_env("UAP_GCP_OFFLINE_TEST", "false") == "true"
   region           = get_env("UAP_GCP_REGION", "us-central1")
@@ -21,7 +24,7 @@ generate "backend" {
     terraform {
       backend "gcs" {
         bucket = "${local.state_bucket}"
-        prefix = "envs/${local.env_name}"
+        prefix = "${local.state_path}"
       }
     }
   EOF
@@ -76,8 +79,10 @@ generate "provider" {
   EOF
 }
 
-inputs = {
-  region             = local.region
-  folder_id          = local.offline_test ? "123456789012" : get_env("UAP_GCP_PLATFORM_FOLDER_ID")
-  billing_account_id = local.offline_test ? "01ABCD-23EFGH-45IJKL" : get_env("UAP_GCP_BILLING_ACCOUNT_ID")
-}
+inputs = merge(
+  { region = local.region },
+  local.unit_name == "platform" ? {
+    folder_id          = local.offline_test ? "123456789012" : get_env("UAP_GCP_PLATFORM_FOLDER_ID")
+    billing_account_id = local.offline_test ? "01ABCD-23EFGH-45IJKL" : get_env("UAP_GCP_BILLING_ACCOUNT_ID")
+  } : {}
+)

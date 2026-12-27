@@ -2,7 +2,7 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | `Approved` |
+| **Status** | `Implemented` |
 | **Owner** | Xavier Ruiz |
 | **Component** | `infra/stacks/apps`, `infra/envs/dev/apps`, `apps/` manifests · OpenTofu + Terragrunt |
 | **Archetype / Tier** | Infrastructure-as-Code · Mini-Spec (`8 REQs`, `9 TCs`) |
