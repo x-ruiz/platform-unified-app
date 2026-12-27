@@ -11,15 +11,18 @@ Status: bootstrapping. No infrastructure yet.
 
 - **Cloud Run hosting stack (Spec 01):** `infra/stacks/platform` creates a hardened project, a Docker Artifact Registry with cleanup, a private scale-to-zero smoke service, and a budget alert. Deployed per environment through Terragrunt in `infra/envs/<env>/platform` (`dev` only for now).
 
+- **App onboarding (Spec 03):** add `apps/<name>.yaml` and `infra/stacks/apps` creates the app's runtime service account, a keyless repo-bound deploy service account, registry push rights, and optional public access. The app's own CI builds, pushes, and deploys.
+
 ## Local checks
 
 ```bash
 brew install opentofu terragrunt
 ./scripts/check_envs_layout.sh
-(cd infra/stacks/platform && tofu init -backend=false && tofu fmt -check -recursive && tofu validate && tofu test)
+for s in platform apps; do (cd infra/stacks/$s && tofu init -backend=false && tofu fmt -check -recursive && tofu validate && tofu test); done
 ```
 
 ## Changelog
 
 - Spec 01: Cloud Run hosting stack (`dev`).
 - Spec 02: GitHub Actions PR checks, read-only plan, apply on merge.
+- Spec 03: app onboarding manifest and per-app identities.
