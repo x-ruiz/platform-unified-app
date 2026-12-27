@@ -31,9 +31,9 @@ Built on `foundation-google-cloud` (organization, folders, state, keyless CI ide
 
 | Spec | Feature | Status |
 | :--- | :--- | :--- |
-| 01 | Platform skeleton: repo layout, Terragrunt environments, CI plan/apply | Not started |
-| 02 | App runtime: container hosting module | Not started |
-| 03 | App onboarding manifest | Not started |
+| 01 | Cloud Run hosting stack: `dev` project, registry, smoke service, budget | Draft |
+| 02 | GitHub Actions CI/CD: keyless plan on PR, apply on merge | Not started |
+| 03 | App onboarding: per-app runtime and deploy identities, opt-in public access | Not started |
 | 04 | Networking, domains, and TLS | Not started |
 | 05 | Observability baseline | Not started |
 
