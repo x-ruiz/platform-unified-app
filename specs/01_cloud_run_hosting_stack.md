@@ -2,7 +2,7 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | `Draft (Pending Approval)` |
+| **Status** | `Approved` |
 | **Owner** | Xavier Ruiz |
 | **Component** | `infra/stacks/platform`, `infra/envs/dev/platform` · OpenTofu + Terragrunt |
 | **Archetype / Tier** | Infrastructure-as-Code · Full Spec (`8 REQs`, `8 TCs`) |
