@@ -1,0 +1,63 @@
+name: uap-platform-apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/stacks/platform/**"
+      - "infra/envs/dev/platform/**"
+      - "infra/envs/root.hcl"
+      - ".github/workflows/uap-platform-apply.yml"
+
+permissions:
+  contents: read
+
+env:
+  TOFU_VERSION: "1.12.2"
+  TERRAGRUNT_VERSION: "0.72.5"
+  TG_TF_PATH: tofu
+
+# One apply at a time across both units; never cancel a run that holds the state lock.
+concurrency:
+  group: uap-apply-dev
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply dev platform
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      UAP_GCP_STATE_BUCKET: ${{ vars.UAP_GCP_STATE_BUCKET }}
+      UAP_GCP_STATE_KMS_KEY_ID: ${{ vars.UAP_GCP_STATE_KMS_KEY_ID }}
+      UAP_GCP_PLATFORM_FOLDER_ID: ${{ vars.UAP_GCP_PLATFORM_FOLDER_ID }}
+      UAP_GCP_BILLING_ACCOUNT_ID: ${{ vars.UAP_GCP_BILLING_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require variables
+        run: |
+          for v in UAP_GCP_WIF_PROVIDER UAP_GCP_APPLY_SA UAP_GCP_STATE_BUCKET UAP_GCP_STATE_KMS_KEY_ID UAP_GCP_PLATFORM_FOLDER_ID UAP_GCP_BILLING_ACCOUNT_ID; do
+            eval "val=\${$v:-}"
+            [ -n "$val" ] || { echo "::error::missing repository variable $v"; exit 1; }
+          done
+        env:
+          UAP_GCP_WIF_PROVIDER: ${{ vars.UAP_GCP_WIF_PROVIDER }}
+          UAP_GCP_APPLY_SA: ${{ vars.UAP_GCP_APPLY_SA }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.UAP_GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.UAP_GCP_APPLY_SA }}
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Install terragrunt
+        run: |
+          curl -fsSL -o terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v${TERRAGRUNT_VERSION}/terragrunt_linux_amd64"
+          chmod +x terragrunt && sudo mv terragrunt /usr/local/bin/
+      - name: Apply
+        working-directory: infra/envs/dev/platform
+        shell: bash
+        run: terragrunt apply -auto-approve -no-color -input=false

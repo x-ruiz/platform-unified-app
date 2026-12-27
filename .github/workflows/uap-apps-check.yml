@@ -1,12 +1,13 @@
-name: uap-pr-check
+name: uap-apps-check
 
 on:
   pull_request:
     paths:
-      - "infra/**"
+      - "infra/stacks/apps/**"
+      - "infra/envs/dev/apps/**"
       - "apps/**"
-      - "scripts/**"
-      - ".github/workflows/uap-*.yml"
+      - "infra/envs/root.hcl"
+      - ".github/workflows/uap-apps-check.yml"
 
 permissions:
   contents: read
@@ -18,30 +19,30 @@ env:
 
 jobs:
   static:
-    name: Static checks and mocked tests
+    name: Static checks and mocked tests (apps)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
-      - name: Envs layout
-        run: ./scripts/check_envs_layout.sh
       - name: Format, validate, test
+        working-directory: infra/stacks/apps
         run: |
-          for stack in platform apps; do
-            (cd "infra/stacks/$stack" && tofu fmt -check -recursive && tofu init -backend=false -input=false && tofu validate && tofu test)
-          done
+          tofu fmt -check -recursive
+          tofu init -backend=false -input=false
+          tofu validate
+          tofu test
       - name: Security scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
-          scan-ref: infra
+          scan-ref: infra/stacks/apps
           severity: HIGH,CRITICAL
           exit-code: "1"
 
   plan:
-    name: Plan dev (read-only)
+    name: Plan dev apps (read-only)
     needs: static
     # Fork PRs get no cloud access.
     if: github.event.pull_request.head.repo.full_name == github.repository
@@ -79,18 +80,16 @@ jobs:
           curl -fsSL -o terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v${TERRAGRUNT_VERSION}/terragrunt_linux_amd64"
           chmod +x terragrunt && sudo mv terragrunt /usr/local/bin/
       - name: Plan
-        working-directory: infra/envs/dev/platform
-        shell: bash
-        run: terragrunt plan -lock=false -no-color -input=false 2>&1 | tee "$RUNNER_TEMP/plan.txt"
-      - name: Plan apps
         working-directory: infra/envs/dev/apps
         shell: bash
-        run: terragrunt plan -lock=false -no-color -input=false 2>&1 | tee -a "$RUNNER_TEMP/plan.txt"
+        run: terragrunt plan -lock=false -no-color -input=false 2>&1 | tee "$RUNNER_TEMP/plan.txt"
       - name: Post plan to the PR
+        if: always()
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const plan = fs.readFileSync(process.env.RUNNER_TEMP + '/plan.txt', 'utf8').slice(-60000);
-            const body = '### uap plan (dev: platform, then apps)\n<details><summary>Plan output</summary>\n\n```\n' + plan + '\n```\n</details>';
+            const f = process.env.RUNNER_TEMP + '/plan.txt';
+            const plan = fs.existsSync(f) ? fs.readFileSync(f, 'utf8').slice(-60000) : 'no plan output';
+            const body = '### uap plan (dev apps)\n<details><summary>Plan output</summary>\n\n```\n' + plan + '\n```\n</details>';
             await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });

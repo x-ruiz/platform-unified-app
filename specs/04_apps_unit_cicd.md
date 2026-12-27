@@ -2,7 +2,7 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | `Implemented` |
+| **Status** | `Superseded by 05` |
 | **Owner** | Xavier Ruiz |
 | **Component** | `.github/workflows` · GitHub Actions, OpenTofu + Terragrunt |
 | **Archetype / Tier** | Infrastructure-as-Code & GitOps · Mini-Spec (`4 REQs`, `5 TCs`) |
