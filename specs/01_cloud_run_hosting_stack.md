@@ -2,7 +2,7 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | `Approved` |
+| **Status** | `Implemented` |
 | **Owner** | Xavier Ruiz |
 | **Component** | `infra/stacks/platform`, `infra/envs/dev/platform` · OpenTofu + Terragrunt |
 | **Archetype / Tier** | Infrastructure-as-Code · Full Spec (`8 REQs`, `8 TCs`) |
@@ -124,7 +124,7 @@ infra/
 | Resource | Key Settings | Notes |
 | :--- | :--- | :--- |
 | Project | In platform folder, no default network | Id gets a random suffix |
-| Enabled APIs | `run`, `artifactregistry`, `iam`, `iamcredentials`, `cloudresourcemanager`, `serviceusage`, `billingbudgets` | `*.googleapis.com` |
+| Enabled APIs | `run`, `artifactregistry`, `iam`, `iamcredentials`, `cloudresourcemanager`, `serviceusage`, `billingbudgets`, `monitoring` | `*.googleapis.com` |
 | Artifact Registry `apps` | Docker format, region from input | Cleanup per §4.3 |
 | Smoke service `hello` | Private, 1 vCPU / 512Mi, max 1 instance | Created only when enabled |
 | Budget | 50% / 90% / 100% of `budget_amount` | Emails from input |
