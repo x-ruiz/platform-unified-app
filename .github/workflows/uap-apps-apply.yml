@@ -1,11 +1,18 @@
-name: uap-apply
+name: uap-apps-apply
 
 on:
   push:
     branches: [main]
     paths:
-      - "infra/**"
+      - "infra/stacks/apps/**"
+      - "infra/envs/dev/apps/**"
       - "apps/**"
+      - "infra/envs/root.hcl"
+      - ".github/workflows/uap-apps-apply.yml"
+  workflow_run:
+    workflows: [uap-platform-apply]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -15,14 +22,15 @@ env:
   TERRAGRUNT_VERSION: "0.72.5"
   TG_TF_PATH: tofu
 
-# One apply at a time per environment; never cancel a run that holds the state lock.
+# One apply at a time across both units; never cancel a run that holds the state lock.
 concurrency:
   group: uap-apply-dev
   cancel-in-progress: false
 
 jobs:
   apply:
-    name: Apply dev
+    name: Apply dev apps
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -34,6 +42,8 @@ jobs:
       UAP_GCP_BILLING_ACCOUNT_ID: ${{ vars.UAP_GCP_BILLING_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Require variables
         run: |
           for v in UAP_GCP_WIF_PROVIDER UAP_GCP_APPLY_SA UAP_GCP_STATE_BUCKET UAP_GCP_STATE_KMS_KEY_ID UAP_GCP_PLATFORM_FOLDER_ID UAP_GCP_BILLING_ACCOUNT_ID; do
@@ -56,10 +66,6 @@ jobs:
           curl -fsSL -o terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v${TERRAGRUNT_VERSION}/terragrunt_linux_amd64"
           chmod +x terragrunt && sudo mv terragrunt /usr/local/bin/
       - name: Apply
-        working-directory: infra/envs/dev/platform
-        shell: bash
-        run: terragrunt apply -auto-approve -no-color -input=false
-      - name: Apply apps
         working-directory: infra/envs/dev/apps
         shell: bash
         run: terragrunt apply -auto-approve -no-color -input=false
