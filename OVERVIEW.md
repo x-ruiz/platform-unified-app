@@ -32,7 +32,7 @@ Built on `foundation-google-cloud` (organization, folders, state, keyless CI ide
 | Spec | Feature | Status |
 | :--- | :--- | :--- |
 | 01 | Cloud Run hosting stack: `dev` project, registry, smoke service, budget | Approved |
-| 02 | GitHub Actions CI/CD: keyless plan on PR, apply on merge | Not started |
+| 02 | GitHub Actions CI/CD: keyless plan on PR, apply on merge | Approved |
 | 03 | App onboarding: per-app runtime and deploy identities, opt-in public access | Not started |
 | 04 | Networking, domains, and TLS | Not started |
 | 05 | Observability baseline | Not started |
