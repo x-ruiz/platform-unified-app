@@ -33,9 +33,9 @@ Built on `foundation-google-cloud` (organization, folders, state, keyless CI ide
 | :--- | :--- | :--- |
 | 01 | Cloud Run hosting stack: `dev` project, registry, smoke service, budget | Approved |
 | 02 | GitHub Actions CI/CD: keyless plan on PR, apply on merge | Approved |
-| 03 | App onboarding: per-app runtime and deploy identities, opt-in public access | Not started |
-| 04 | Networking, domains, and TLS | Not started |
-| 05 | Observability baseline | Not started |
+| 03 | App onboarding: per-app runtime and deploy identities, opt-in public access | Approved |
+| 04 | Networking, domains, and TLS | Deferred (no spec until needed) |
+| 05 | Observability baseline | Deferred (no spec until needed) |
 
 Order and scope are provisional until each spec is drafted.
 
